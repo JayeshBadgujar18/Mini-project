@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - TechMart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo">Tech<span>Mart</span></a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search for products..." id="searchInput">
+                <button onclick="searchProducts()">🔍</button>
+            </div>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <div class="user-menu">
+                    <a href="#">👤 Sign In</a>
+                    <a href="#">📝 Register</a>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html" class="active">All Products</a></li>
+                <li><a href="products.html?category=laptops">Laptops</a></li>
+                <li><a href="products.html?category=smartphones">Smartphones</a></li>
+                <li><a href="products.html?category=audio">Audio</a></li>
+                <li><a href="products.html?category=accessories">Accessories</a></li>
+                <li><a href="products.html?category=gaming">Gaming</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 style="margin: 2rem 0;">All Products</h1>
+
+        <div class="filter-section">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Category:</label>
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="laptops">Laptops</option>
+                        <option value="smartphones">Smartphones</option>
+                        <option value="audio">Audio</option>
+                        <option value="accessories">Accessories</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="smart home">Smart Home</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Sort by:</label>
+                    <select id="sortFilter">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name: A-Z</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Price Range:</label>
+                    <div class="price-range">
+                        <input type="number" id="minPrice" placeholder="Min" value="0">
+                        <span>-</span>
+                        <input type="number" id="maxPrice" placeholder="Max" value="5000">
+                        <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+                    </div>
+                </div>
+                <button class="btn" onclick="resetFilters()">Reset</button>
+            </div>
+        </div>
+
+        <div id="resultsCount" style="margin-bottom: 1rem; color: var(--secondary);"></div>
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 TechMart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let filteredProducts = [...products];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            
+            // Get URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            const search = urlParams.get('search');
+            
+            if (category) {
+                document.getElementById('categoryFilter').value = category;
+            }
+            if (search) {
+                document.getElementById('searchInput').value = search;
+            }
+            
+            applyFilters();
+        });
+
+        function applyFilters() {
+            const category = document.getElementById('categoryFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Filter
+            filteredProducts = products.filter(product => {
+                const matchesCategory = category === 'all' || product.category === category;
+                const matchesPrice = product.price >= minPrice && product.price <= maxPrice;
+                const matchesSearch = !search || 
+                    product.name.toLowerCase().includes(search) ||
+                    product.description.toLowerCase().includes(search) ||
+                    product.brand.toLowerCase().includes(search);
+                return matchesCategory && matchesPrice && matchesSearch;
+            });
+            
+            // Sort
+            switch(sort) {
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'name':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => b.rating - a.rating);
+                    break;
+                default:
+                    filteredProducts.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            }
+            
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const countDiv = document.getElementById('resultsCount');
+            
+            countDiv.textContent = `Showing ${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''}`;
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>No products found</h3>
+                        <p>Try adjusting your filters or search terms</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = filteredProducts.map(renderProductCard).join('');
+        }
+
+        function resetFilters() {
+            document.getElementById('categoryFilter').value = 'all';
+            document.getElementById('sortFilter').value = 'featured';
+            document.getElementById('minPrice').value = '0';
+            document.getElementById('maxPrice').value = '5000';
+            document.getElementById('searchInput').value = '';
+            applyFilters();
+        }
+
+        function searchProducts() {
+            applyFilters();
+        }
+
+        // Add debounce for search
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => applyFilters(), 300);
+        });
+    </script>
+</body>
+</html>

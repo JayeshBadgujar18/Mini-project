@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechMart - Your Electronics Store</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo">Tech<span>Mart</span></a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search for products..." id="searchInput">
+                <button onclick="searchProducts()">🔍</button>
+            </div>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <div class="user-menu">
+                    <a href="#">👤 Sign In</a>
+                    <a href="#">📝 Register</a>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="products.html">All Products</a></li>
+                <li><a href="products.html?category=laptops">Laptops</a></li>
+                <li><a href="products.html?category=smartphones">Smartphones</a></li>
+                <li><a href="products.html?category=audio">Audio</a></li>
+                <li><a href="products.html?category=accessories">Accessories</a></li>
+                <li><a href="products.html?category=gaming">Gaming</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Premium Electronics</h1>
+            <p>Discover the latest gadgets with exclusive discounts up to 40% off</p>
+            <a href="products.html" class="btn">Shop Now →</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="category-grid" id="categoryGrid"></div>
+
+        <h2 class="section-title">Featured Products</h2>
+        <div class="product-grid" id="featuredProducts"></div>
+
+        <h2 class="section-title">Best Sellers</h2>
+        <div class="product-grid" id="bestSellers"></div>
+
+        <h2 class="section-title">New Arrivals</h2>
+        <div class="product-grid" id="newArrivals"></div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About TechMart</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Policies</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Warranty</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Connect With Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 TechMart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            renderCategories();
+            renderFeaturedProducts();
+            renderBestSellers();
+            renderNewArrivals();
+        });
+
+        function renderCategories() {
+            const categories = [
+                { name: 'Laptops', icon: '💻', color: '#667eea' },
+                { name: 'Smartphones', icon: '📱', color: '#f093fb' },
+                { name: 'Audio', icon: '🎧', color: '#4facfe' },
+                { name: 'Accessories', icon: '⌨️', color: '#43e97b' },
+                { name: 'Gaming', icon: '🎮', color: '#fa709a' },
+                { name: 'Smart Home', icon: '🏠', color: '#30cfd0' }
+            ];
+
+            const grid = document.getElementById('categoryGrid');
+            grid.innerHTML = categories.map(cat => `
+                <a href="products.html?category=${cat.name.toLowerCase()}" class="category-card" 
+                   style="background: linear-gradient(135deg, ${cat.color}20, ${cat.color}40)">
+                    <div class="category-icon">${cat.icon}</div>
+                    <h3>${cat.name}</h3>
+                </a>
+            `).join('');
+        }
+
+        function renderFeaturedProducts() {
+            const featured = products.filter(p => p.featured).slice(0, 4);
+            document.getElementById('featuredProducts').innerHTML = featured.map(renderProductCard).join('');
+        }
+
+        function renderBestSellers() {
+            const bestSellers = products.filter(p => p.bestSeller).slice(0, 4);
+            document.getElementById('bestSellers').innerHTML = bestSellers.map(renderProductCard).join('');
+        }
+
+        function renderNewArrivals() {
+            const newArrivals = products.filter(p => p.new).slice(0, 4);
+            document.getElementById('newArrivals').innerHTML = newArrivals.map(renderProductCard).join('');
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value;
+            if (query) {
+                window.location.href = `products.html?search=${encodeURIComponent(query)}`;
+            }
+        }
+    </script>
+</body>
+</html>

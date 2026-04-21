@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - TechMart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo">Tech<span>Mart</span></a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search for products...">
+                <button>🔍</button>
+            </div>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <div class="user-menu">
+                    <a href="#">👤 Sign In</a>
+                    <a href="#">📝 Register</a>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">All Products</a></li>
+                <li><a href="cart.html" class="active">Cart</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 style="margin: 2rem 0;">Shopping Cart</h1>
+        
+        <div class="cart-container">
+            <div class="cart-items" id="cartItemsContainer">
+                <!-- Cart items will be rendered here -->
+            </div>
+            
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span id="shipping">Calculated at checkout</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (10%):</span>
+                    <span id="tax">$0.00</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <label>Apply Promo Code:</label>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" placeholder="Enter code" id="promoCode" style="flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px;">
+                        <button class="btn" onclick="applyPromo()">Apply</button>
+                    </div>
+                </div>
+                
+                <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+                <button class="btn" style="width: 100%; margin-top: 0.5rem;" onclick="continueShopping()">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-bottom">
+            <p>&copy; 2024 TechMart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let cart = [];
+        let promoDiscount = 0;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCart();
+            renderCart();
+        });
+
+        function loadCart() {
+            const savedCart = localStorage.getItem('techmart_cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            updateCartCount();
+        }
+
+        function saveCart() {
+            localStorage.setItem('techmart_cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <h3>Your cart is empty</h3>
+                        <p>Add some products to get started!</p>
+                        <button class="btn btn-primary" onclick="continueShopping()" style="margin-top: 1rem;">Start Shopping</button>
+                    </div>
+                `;
+                document.getElementById('subtotal').textContent = '$0.00';
+                document.getElementById('tax').textContent = '$0.00';
+                document.getElementById('total').textContent = '$0.00';
+                return;
+            }
+            
+            let html = '';
+            let subtotal = 0;
+            
+            cart.forEach((item, index) => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return;
+                
+                const itemTotal = product.price * item.quantity;
+                subtotal += itemTotal;
+                
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-image">${product.image}</div>
+                        <div class="cart-item-details">
+                            <h4>${product.name}</h4>
+                            <p class="cart-item-price">${product.brand}</p>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <input type="number" class="quantity-input" value="${item.quantity}" 
+                                   min="1" max="10" onchange="setQuantity(${index}, this.value)">
+                            <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                        </div>
+                        <div class="cart-item-total">$${itemTotal.toFixed(2)}</div>
+                        <button class="remove-item" onclick="removeItem(${index})">🗑️</button>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            const tax = subtotal * 0.10;
+            const total = subtotal + tax - promoDiscount;
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function updateQuantity(index, change) {
+            const newQuantity = cart[index].quantity + change;
+            if (newQuantity >= 1 && newQuantity <= 10) {
+                cart[index].quantity = newQuantity;
+                saveCart();
+                renderCart();
+                showToast('Cart updated', 'success');
+            }
+        }
+
+        function setQuantity(index, value) {
+            const quantity = parseInt(value);
+            if (quantity >= 1 && quantity <= 10) {
+                cart[index].quantity = quantity;
+                saveCart();
+                renderCart();
+            }
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+            showToast('Item removed from cart', 'success');
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promoCode').value.toUpperCase();
+            if (code === 'TECH10') {
+                promoDiscount = 10;
+                renderCart();
+                showToast('Promo code applied! $10 off', 'success');
+            } else if (code === 'WELCOME20') {
+                promoDiscount = 20;
+                renderCart();
+                showToast('Promo code applied! $20 off', 'success');
+            } else {
+                showToast('Invalid promo code', 'error');
+            }
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty', 'error');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        function continueShopping() {
+            window.location.href = 'products.html';
+        }
+    </script>
+</body>
+</html>

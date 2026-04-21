@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - TechMart</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .product-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin: 2rem 0;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .product-gallery {
+            text-align: center;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .thumbnail {
+            height: 80px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .thumbnail:hover {
+            transform: scale(1.05);
+        }
+
+        .product-detail-info h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-brand {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 1.2rem;
+        }
+
+        .review-count {
+            color: var(--secondary);
+        }
+
+        .detail-price {
+            margin: 1.5rem 0;
+        }
+
+        .current-price-large {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .original-price-large {
+            font-size: 1.2rem;
+            color: var(--gray);
+            text-decoration: line-through;
+            margin-left: 0.5rem;
+        }
+
+        .discount-badge-large {
+            background: var(--success);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+
+        .stock-status {
+            margin: 1rem 0;
+            font-weight: 500;
+        }
+
+        .in-stock {
+            color: var(--success);
+        }
+
+        .low-stock {
+            color: var(--warning);
+        }
+
+        .out-of-stock {
+            color: var(--danger);
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .quantity-selector label {
+            font-weight: 500;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-btn-large {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn-large:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .quantity-input-large {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1.1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .btn-large {
+            flex: 1;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add-cart-large {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-add-cart-large:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-buy-now {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-buy-now:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-wishlist-large {
+            padding: 1rem 1.5rem;
+            background: var(--light);
+            color: var(--danger);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .btn-wishlist-large:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .product-description {
+            margin: 2rem 0;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .product-description h3 {
+            margin-bottom: 1rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .spec-label {
+            color: var(--secondary);
+        }
+
+        .spec-value {
+            font-weight: 500;
+        }
+
+        .delivery-info {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 8px;
+        }
+
+        .delivery-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .related-products {
+            margin: 3rem 0;
+        }
+
+        .related-products h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin: 2rem 0 0;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--secondary);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+
+        .tab:hover,
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            padding: 2rem 0;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .review-card {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .reviewer-name {
+            font-weight: 600;
+        }
+
+        .review-date {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .review-text {
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .product-detail-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <a href="index.html" class="logo">Tech<span>Mart</span></a>
+            <div class="search-bar">
+                <input type="text" placeholder="Search for products..." id="searchInput">
+                <button onclick="searchProducts()">🔍</button>
+            </div>
+            <div class="header-actions">
+                <a href="cart.html" class="cart-icon">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <div class="user-menu">
+                    <a href="#">👤 Sign In</a>
+                    <a href="#">📝 Register</a>
+                </div>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">All Products</a></li>
+                <li><a href="products.html?category=laptops">Laptops</a></li>
+                <li><a href="products.html?category=smartphones">Smartphones</a></li>
+                <li><a href="products.html?category=audio">Audio</a></li>
+                <li><a href="products.html?category=accessories">Accessories</a></li>
+                <li><a href="products.html?category=gaming">Gaming</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div style="padding: 1rem 0; color: var(--secondary);">
+            <a href="index.html" style="color: var(--primary); text-decoration: none;">Home</a> / 
+            <a href="products.html" style="color: var(--primary); text-decoration: none;">Products</a> / 
+            <span id="breadcrumbCategory"></span> / 
+            <span id="breadcrumbProduct"></span>
+        </div>
+
+        <div id="productDetailContainer">
+            <!-- Product details will be rendered here -->
+        </div>
+
+        <!-- Tabs Section -->
+        <div id="tabsSection" style="display: none;">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('description')">Description</button>
+                <button class="tab" onclick="switchTab('specifications')">Specifications</button>
+                <button class="tab" onclick="switchTab('reviews')">Reviews</button>
+                <button class="tab" onclick="switchTab('shipping')">Shipping & Returns</button>
+            </div>
+            
+            <div class="tab-content">
+                <div class="tab-pane active" id="descriptionPane">
+                    <p id="productDescription"></p>
+                </div>
+                <div class="tab-pane" id="specificationsPane">
+                    <div id="productSpecs"></div>
+                </div>
+                <div class="tab-pane" id="reviewsPane">
+                    <div id="productReviews"></div>
+                </div>
+                <div class="tab-pane" id="shippingPane">
+                    <h3>Shipping Information</h3>
+                    <div class="delivery-info">
+                        <div class="delivery-item">🚚 Free standard shipping on orders over $50</div>
+                        <div class="delivery-item">⚡ Express delivery available (1-2 business days)</div>
+                        <div class="delivery-item">📦 Orders ship within 24 hours</div>
+                    </div>
+                    <h3 style="margin-top: 2rem;">Return Policy</h3>
+                    <div class="delivery-info">
+                        <div class="delivery-item">✅ 30-day hassle-free returns</div>
+                        <div class="delivery-item">💰 Full refund or exchange</div>
+                        <div class="delivery-item">🏷️ Free return shipping on defective items</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="related-products" id="relatedProductsSection">
+            <h2>You May Also Like</h2>
+            <div class="product-grid" id="relatedProducts"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>About TechMart</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Blog</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Policies</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Warranty</a></li>
+                    <li><a href="#">Accessibility</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Connect With Us</h4>
+                <ul>
+                    <li><a href="#">Facebook</a></li>
+                    <li><a href="#">Twitter</a></li>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">YouTube</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 TechMart. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentProduct = null;
+        let quantity = 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            
+            // Get product ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = parseInt(urlParams.get('id'));
+            
+            if (productId) {
+                loadProduct(productId);
+            } else {
+                // Redirect to products page if no ID
+                window.location.href = 'products.html';
+            }
+        });
+
+        function loadProduct(productId) {
+            currentProduct = products.find(p => p.id === productId);
+            
+            if (!currentProduct) {
+                showToast('Product not found', 'error');
+                setTimeout(() => window.location.href = 'products.html', 1500);
+                return;
+            }
+            
+            // Update breadcrumb
+            document.getElementById('breadcrumbCategory').textContent = 
+                currentProduct.category.charAt(0).toUpperCase() + currentProduct.category.slice(1);
+            document.getElementById('breadcrumbProduct').textContent = currentProduct.name;
+            
+            // Update page title
+            document.title = `${currentProduct.name} - TechMart`;
+            
+            renderProductDetail();
+            loadRelatedProducts();
+            
+            // Show tabs section
+            document.getElementById('tabsSection').style.display = 'block';
+        }
+
+        function renderProductDetail() {
+            const discount = currentProduct.originalPrice ? 
+                Math.round((1 - currentProduct.price / currentProduct.originalPrice) * 100) : 0;
+            
+            const stockStatus = getStockStatus();
+            
+            const container = document.getElementById('productDetailContainer');
+            container.innerHTML = `
+                <div class="product-detail-container">
+                    <div class="product-gallery">
+                        <div class="main-image">${currentProduct.image}</div>
+                        <div class="thumbnail-grid">
+                            <div class="thumbnail" style="background: linear-gradient(135deg, #667eea, #764ba2);">${currentProduct.image}</div>
+                            <div class="thumbnail" style="background: linear-gradient(135deg, #f093fb, #f5576c);">📷</div>
+                            <div class="thumbnail" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">🎬</div>
+                            <div class="thumbnail" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">🔍</div>
+                        </div>
+                    </div>
+                    
+                    <div class="product-detail-info">
+                        <h1>${currentProduct.name}</h1>
+                        <div class="product-brand">${currentProduct.brand}</div>
+                        
+                        <div class="product-rating">
+                            <span class="stars">${'★'.repeat(Math.floor(currentProduct.rating))}${currentProduct.rating % 1 ? '½' : ''}</span>
+                            <span>${currentProduct.rating}</span>
+                            <span class="review-count">(${currentProduct.reviews} reviews)</span>
+                        </div>
+                        
+                        <div class="detail-price">
+                            <span class="current-price-large">$${currentProduct.price.toFixed(2)}</span>
+                            ${currentProduct.originalPrice ? 
+                                `<span class="original-price-large">$${currentProduct.originalPrice.toFixed(2)}</span>
+                                 <span class="discount-badge-large">Save $${(currentProduct.originalPrice - currentProduct.price).toFixed(2)} (${discount}%)</span>` : ''}
+                        </div>
+                        
+                        <div class="stock-status ${stockStatus.class}">
+                            ${stockStatus.text}
+                        </div>
+                        
+                        <div class="quantity-selector">
+                            <label>Quantity:</label>
+                            <div class="quantity-control">
+                                <button class="quantity-btn-large" onclick="updateQuantity(-1)">−</button>
+                                <input type="number" class="quantity-input-large" id="quantityInput" 
+                                       value="1" min="1" max="10" onchange="setQuantity(this.value)">
+                                <button class="quantity-btn-large" onclick="updateQuantity(1)">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-large btn-add-cart-large" onclick="addToCartWithQuantity()">
+                                🛒 Add to Cart
+                            </button>
+                            <button class="btn-large btn-buy-now" onclick="buyNowWithQuantity()">
+                                ⚡ Buy Now
+                            </button>
+                            <button class="btn-wishlist-large" onclick="addToWishlist()">
+                                ❤️
+                            </button>
+                        </div>
+                        
+                        <div class="delivery-info">
+                            <div class="delivery-item">🚚 FREE delivery by ${getDeliveryDate()}</div>
+                            <div class="delivery-item">📦 In stock and ready to ship</div>
+                            <div class="delivery-item">✅ 30-day easy returns</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Update tab content
+            document.getElementById('productDescription').textContent = 
+                currentProduct.description || `${currentProduct.name} by ${currentProduct.brand}. Premium quality electronics with manufacturer warranty.`;
+            
+            renderSpecifications();
+            renderReviews();
+        }
+
+        function getStockStatus() {
+            if (currentProduct.stock > 10) {
+                return { text: `✅ In Stock (${currentProduct.stock} available)`, class: 'in-stock' };
+            } else if (currentProduct.stock > 0) {
+                return { text: `⚠️ Only ${currentProduct.stock} left in stock - order soon`, class: 'low-stock' };
+            } else {
+                return { text: '❌ Out of Stock', class: 'out-of-stock' };
+            }
+        }
+
+        function getDeliveryDate() {
+            const date = new Date();
+            date.setDate(date.getDate() + 3);
+            return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        }
+
+        function renderSpecifications() {
+            const specs = [
+                { label: 'Brand', value: currentProduct.brand },
+                { label: 'Model', value: currentProduct.name },
+                { label: 'Category', value: currentProduct.category },
+                { label: 'SKU', value: `TM-${currentProduct.id}-2024` },
+                { label: 'Warranty', value: '1 Year Manufacturer Warranty' },
+                { label: 'Condition', value: 'Brand New' }
+            ];
+            
+            const specsHtml = `
+                <div class="specs-grid">
+                    ${specs.map(spec => `
+                        <div class="spec-item">
+                            <span class="spec-label">${spec.label}</span>
+                            <span class="spec-value">${spec.value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('productSpecs').innerHTML = specsHtml;
+        }
+
+        function renderReviews() {
+            const sampleReviews = [
+                { name: 'John D.', rating: 5, date: '2024-03-15', text: 'Excellent product! Exceeded my expectations. Highly recommend.' },
+                { name: 'Sarah M.', rating: 4, date: '2024-03-10', text: 'Great quality and fast shipping. Would buy again.' },
+                { name: 'Mike R.', rating: 5, date: '2024-03-05', text: 'Best purchase I\'ve made this year. Worth every penny.' }
+            ];
+            
+            const reviewsHtml = `
+                <div class="review-summary" style="margin-bottom: 1.5rem;">
+                    <h3>Customer Reviews</h3>
+                    <div style="display: flex; align-items: center; gap: 1rem; margin: 1rem 0;">
+                        <span style="font-size: 3rem; font-weight: bold;">${currentProduct.rating}</span>
+                        <div>
+                            <div class="stars">${'★'.repeat(Math.floor(currentProduct.rating))}</div>
+                            <span>Based on ${currentProduct.reviews} reviews</span>
+                        </div>
+                    </div>
+                </div>
+                ${sampleReviews.map(review => `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <span class="reviewer-name">${review.name}</span>
+                            <span class="stars">${'★'.repeat(review.rating)}</span>
+                            <span class="review-date">${review.date}</span>
+                        </div>
+                        <p class="review-text">${review.text}</p>
+                    </div>
+                `).join('')}
+            `;
+            
+            document.getElementById('productReviews').innerHTML = reviewsHtml;
+        }
+
+        function loadRelatedProducts() {
+            const related = products
+                .filter(p => p.category === currentProduct.category && p.id !== currentProduct.id)
+                .slice(0, 4);
+            
+            if (related.length > 0) {
+                document.getElementById('relatedProducts').innerHTML = related.map(renderProductCard).join('');
+                document.getElementById('relatedProductsSection').style.display = 'block';
+            } else {
+                document.getElementById('relatedProductsSection').style.display = 'none';
+            }
+        }
+
+        function updateQuantity(change) {
+            const input = document.getElementById('quantityInput');
+            let newQuantity = parseInt(input.value) + change;
+            newQuantity = Math.max(1, Math.min(10, newQuantity));
+            input.value = newQuantity;
+            quantity = newQuantity;
+        }
+
+        function setQuantity(value) {
+            quantity = Math.max(1, Math.min(10, parseInt(value) || 1));
+            document.getElementById('quantityInput').value = quantity;
+        }
+
+        function addToCartWithQuantity() {
+            if (currentProduct.stock <= 0) {
+                showToast('Product is out of stock', 'error');
+                return;
+            }
+            
+            let cart = JSON.parse(localStorage.getItem('techmart_cart')) || [];
+            const existingItem = cart.find(item => item.productId === currentProduct.id);
+            
+            const quantityToAdd = parseInt(document.getElementById('quantityInput').value);
+            
+            if (existingItem) {
+                existingItem.quantity = Math.min(existingItem.quantity + quantityToAdd, 10);
+            } else {
+                cart.push({ productId: currentProduct.id, quantity: quantityToAdd });
+            }
+            
+            localStorage.setItem('techmart_cart', JSON.stringify(cart));
+            updateCartCount();
+            showToast(`${quantityToAdd} item(s) added to cart!`, 'success');
+        }
+
+        function buyNowWithQuantity() {
+            addToCartWithQuantity();
+            setTimeout(() => window.location.href = 'checkout.html', 500);
+        }
+
+        function addToWishlist() {
+            showToast('Added to wishlist!', 'success');
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            document.getElementById(tabName + 'Pane').classList.add('active');
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value;
+            if (query) {
+                window.location.href = `products.html?search=${encodeURIComponent(query)}`;
+            }
+        }
+
+        // Update product links to include product detail page
+        function renderProductCard(product) {
+            const discount = product.originalPrice ? 
+                Math.round((1 - product.price / product.originalPrice) * 100) : 0;
+            
+            return `
+                <div class="product-card" onclick="window.location.href='product-detail.html?id=${product.id}'" style="cursor: pointer;">
+                    ${discount > 0 ? `<span class="product-badge">-${discount}%</span>` : ''}
+                    ${product.new ? `<span class="product-badge" style="background: var(--success); left: auto; right: 10px;">NEW</span>` : ''}
+                    <div class="product-image">${product.image}</div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-category">${product.brand} • ${product.category}</p>
+                        <div class="product-price">
+                            <span class="current-price">$${product.price.toFixed(2)}</span>
+                            ${product.originalPrice ? `<span class="original-price">$${product.originalPrice.toFixed(2)}</span>` : ''}
+                        </div>
+                        <p style="font-size: 0.875rem; color: var(--secondary); margin-bottom: 0.5rem;">⭐ ${product.rating} (${product.reviews})</p>
+                        <div class="product-actions">
+                            <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(${product.id})">Add to Cart</button>
+                            <button class="btn-wishlist" onclick="event.stopPropagation(); showToast('Added to wishlist!')">❤️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
